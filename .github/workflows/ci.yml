@@ -14,95 +14,164 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  pr-policy:
+    name: Pull request policy
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - name: Require a Jira key in the PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ ! "$PR_TITLE" =~ ^\[SCRUM-[0-9]+\][[:space:]].+ ]]; then
+            echo "PR title must follow: [SCRUM-123] Short description"
+            exit 1
+          fi
+
   backend:
     name: Backend checks
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('backend/pyproject.toml') != '' }}
-    defaults:
-      run:
-        working-directory: backend
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Detect backend scaffold
+        id: detect
+        run: |
+          if [ -f backend/pyproject.toml ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Explain skipped backend checks
+        if: ${{ steps.detect.outputs.enabled != 'true' }}
+        run: echo "Backend checks are inactive until backend/pyproject.toml is added."
+
       - name: Install Python
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
       - name: Install uv
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
 
       - name: Install locked dependencies
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
+        working-directory: backend
         run: uv sync --locked --all-groups
 
       - name: Lint
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
+        working-directory: backend
         run: uv run ruff check .
 
       - name: Run tests
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
+        working-directory: backend
         run: uv run pytest -q
 
   mobile:
     name: Mobile checks
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('mobile/package.json') != '' }}
-    defaults:
-      run:
-        working-directory: mobile
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Detect mobile scaffold
+        id: detect
+        run: |
+          if [ -f mobile/package.json ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Explain skipped mobile checks
+        if: ${{ steps.detect.outputs.enabled != 'true' }}
+        run: echo "Mobile checks are inactive until mobile/package.json is added."
+
       - name: Install Node.js
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
 
       - name: Require a committed npm lockfile
-        run: test -f package-lock.json || (echo "Commit mobile/package-lock.json so CI can install reproducibly." && exit 1)
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
+        run: test -f mobile/package-lock.json || (echo "Commit mobile/package-lock.json so CI can install reproducibly." && exit 1)
 
       - name: Install dependencies
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
+        working-directory: mobile
         run: npm ci
 
       - name: Lint
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
+        working-directory: mobile
         run: npm run lint --if-present
 
       - name: Type-check
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
+        working-directory: mobile
         run: npm run typecheck --if-present
 
       - name: Run tests
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
+        working-directory: mobile
         run: npm test --if-present
 
   dashboard:
     name: Dashboard checks
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('dashboard/package.json') != '' }}
-    defaults:
-      run:
-        working-directory: dashboard
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Detect dashboard scaffold
+        id: detect
+        run: |
+          if [ -f dashboard/package.json ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Explain skipped dashboard checks
+        if: ${{ steps.detect.outputs.enabled != 'true' }}
+        run: echo "Dashboard checks are inactive until dashboard/package.json is added."
+
       - name: Install Node.js
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
 
       - name: Require a committed npm lockfile
-        run: test -f package-lock.json || (echo "Commit dashboard/package-lock.json so CI can install reproducibly." && exit 1)
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
+        run: test -f dashboard/package-lock.json || (echo "Commit dashboard/package-lock.json so CI can install reproducibly." && exit 1)
 
       - name: Install dependencies
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
+        working-directory: dashboard
         run: npm ci
 
       - name: Lint
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
+        working-directory: dashboard
         run: npm run lint --if-present
 
       - name: Type-check
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
+        working-directory: dashboard
         run: npm run typecheck --if-present
 
       - name: Run tests
+        if: ${{ steps.detect.outputs.enabled == 'true' }}
+        working-directory: dashboard
         run: npm test --if-present
