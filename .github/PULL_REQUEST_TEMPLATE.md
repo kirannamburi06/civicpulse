@@ -4,7 +4,9 @@
 
 ## Jira issue
 
-Closes SCRUM-
+**Required title format:** `[SCRUM-XX] Short description`
+
+**Jira work item:** SCRUM-XX
 
 ## Change type
 
@@ -29,7 +31,7 @@ Closes SCRUM-
 
 ## Screenshots / recordings
 
-<!-- Required for UI changes where useful. -->
+<!-- Include for UI changes where useful. -->
 
 ## Reviewer checklist
 
