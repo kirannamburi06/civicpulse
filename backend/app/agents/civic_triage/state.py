@@ -1,0 +1,22 @@
+from typing import TypedDict
+
+
+class TriageState(TypedDict, total=False):
+    complaint_id: str
+    category: str
+    description: str
+    latitude: float
+    longitude: float
+    evidence_uri: str | None
+    severity_score: float
+    safety_risk_score: float
+    support_count: int
+    independent_confirmations: int
+    duration_days: int
+    evidence_status: str
+    evidence_note: str
+    priority_score: int
+    department_recommendation: str
+    workflow_status: str
+    needs_human_review: bool
+    rationale: list[str]
