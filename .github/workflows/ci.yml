@@ -78,8 +78,6 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22.16.0"
-          cache: npm
-          cache-dependency-path: mobile/package-lock.json
 
       - name: Install mobile dependencies
         run: |
@@ -110,8 +108,6 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22.16.0"
-          cache: npm
-          cache-dependency-path: dashboard/package-lock.json
 
       - name: Install dashboard dependencies
         run: |
