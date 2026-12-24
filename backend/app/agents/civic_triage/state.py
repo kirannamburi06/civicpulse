@@ -1,4 +1,5 @@
-from typing import TypedDict
+from operator import add
+from typing import Annotated, TypedDict
 
 
 class TriageState(TypedDict, total=False):
@@ -19,4 +20,4 @@ class TriageState(TypedDict, total=False):
     department_recommendation: str
     workflow_status: str
     needs_human_review: bool
-    rationale: list[str]
+    rationale: Annotated[list[str], add]
