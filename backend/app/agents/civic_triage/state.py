@@ -16,6 +16,8 @@ class TriageState(TypedDict, total=False):
     duration_days: int
     evidence_status: str
     evidence_note: str
+    model_advisory_status: str
+    model_advisory: str
     priority_score: int
     department_recommendation: str
     workflow_status: str
