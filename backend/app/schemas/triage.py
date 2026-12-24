@@ -31,6 +31,8 @@ class TriageResponse(BaseModel):
     priority_score: int
     department_recommendation: str
     evidence_status: str
+    model_advisory_status: str
+    model_advisory: str
     workflow_status: str
     needs_human_review: bool
     rationale: list[str]
