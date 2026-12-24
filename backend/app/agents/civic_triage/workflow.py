@@ -2,6 +2,7 @@ from functools import lru_cache
 
 from langgraph.graph import END, START, StateGraph
 
+from app.agents.civic_triage.model_advisor import run_model_advisory
 from app.agents.civic_triage.priority import calculate_priority
 from app.agents.civic_triage.state import TriageState
 from app.agents.civic_triage.tools import inspect_evidence, validate_location
@@ -36,6 +37,18 @@ def verify_evidence(state: TriageState) -> dict:
             f'Evidence check: {evidence["status"]}.',
             f'Location check: {location["status"]}.',
         ],
+    }
+
+
+def model_advisory(state: TriageState) -> dict:
+    advisory = run_model_advisory(
+        category=state["category"],
+        description=state["description"],
+    )
+    return {
+        "model_advisory_status": advisory["status"],
+        "model_advisory": advisory["summary"],
+        "rationale": [f'Model advisory status: {advisory["status"]}.'],
     }
 
 
@@ -99,6 +112,7 @@ def build_triage_graph():
     graph = StateGraph(TriageState)
     graph.add_node("validate_intake", validate_intake)
     graph.add_node("verify_evidence", verify_evidence)
+    graph.add_node("model_advisory", model_advisory)
     graph.add_node("calculate_priority", calculate_priority_node)
     graph.add_node("recommend_department", recommend_department)
     graph.add_node("human_review", human_review_gate)
@@ -106,7 +120,8 @@ def build_triage_graph():
 
     graph.add_edge(START, "validate_intake")
     graph.add_edge("validate_intake", "verify_evidence")
-    graph.add_edge("verify_evidence", "calculate_priority")
+    graph.add_edge("verify_evidence", "model_advisory")
+    graph.add_edge("model_advisory", "calculate_priority")
     graph.add_edge("calculate_priority", "recommend_department")
     graph.add_conditional_edges(
         "recommend_department",
