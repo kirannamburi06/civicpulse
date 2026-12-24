@@ -11,7 +11,7 @@ FastAPI modular monolith for authentication, complaints, evidence, geospatial se
 ## Run locally
 
 ```bash
-cd ..
+# Run from the repository root
 docker compose up -d db
 cd backend
 cp .env.example .env
