@@ -97,7 +97,7 @@ export default function App() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F5F8F7" />
+      <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <View>
           <Text style={styles.brand}>CivicPulse</Text>
