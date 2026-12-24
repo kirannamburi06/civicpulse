@@ -16,6 +16,8 @@ def triage_complaint(payload: TriageRequest) -> TriageResponse:
         priority_score=result["priority_score"],
         department_recommendation=result["department_recommendation"],
         evidence_status=result["evidence_status"],
+        model_advisory_status=result["model_advisory_status"],
+        model_advisory=result["model_advisory"],
         workflow_status=result["workflow_status"],
         needs_human_review=result["needs_human_review"],
         rationale=result["rationale"],
