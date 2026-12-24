@@ -67,7 +67,7 @@ def calculate_priority_node(state: TriageState) -> dict:
 def recommend_department(state: TriageState) -> dict:
     category = state["category"]
     department = DEPARTMENT_BY_CATEGORY.get(category, "Municipal operations")
-    critical_risk = state.get("safety_risk_score", 0.0) >= 4.5
+    critical_risk = category == "open_manhole" or state.get("safety_risk_score", 0.0) >= 4.5
 
     return {
         "department_recommendation": department,
