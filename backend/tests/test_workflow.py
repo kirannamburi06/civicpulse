@@ -1,4 +1,4 @@
-from app.agents.civic_triage.workflow import run_triage_workflow
+from app.agents.civic_triage.workflow import recommend_department, run_triage_workflow
 
 
 def test_unconfigured_evidence_routes_to_human_review() -> None:
@@ -23,3 +23,16 @@ def test_unconfigured_evidence_routes_to_human_review() -> None:
     assert result["needs_human_review"] is True
     assert result["priority_score"] > 0
     assert result["department_recommendation"] == "Roads"
+    assert any("Suggested department: Roads" in item for item in result["rationale"])
+
+
+def test_open_manhole_requires_human_review_even_if_evidence_is_verified() -> None:
+    result = recommend_department(
+        {
+            "category": "open_manhole",
+            "safety_risk_score": 1.0,
+            "needs_human_review": False,
+        }
+    )
+
+    assert result["needs_human_review"] is True
