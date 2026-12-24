@@ -11,6 +11,8 @@ FastAPI modular monolith for authentication, complaints, evidence, geospatial se
 ## Run locally
 
 ```bash
+cd ..
+docker compose up -d db
 cd backend
 cp .env.example .env
 uv sync --all-groups
@@ -26,7 +28,18 @@ API docs: http://127.0.0.1:8000/docs
 - `GET /api/v1/health`
 - `POST /api/v1/complaints/triage`
 
-The triage endpoint runs a LangGraph workflow with intake validation, evidence/location-check placeholders, explainable priority scoring, department recommendation and a human-review gate.
+The triage endpoint runs a LangGraph workflow with intake validation, evidence/location-check placeholders, an optional tool-calling model advisor, explainable priority scoring, department recommendation and a human-review gate.
+
+## Agent configuration
+
+The model advisor is disabled by default. To enable it, configure an OpenAI-compatible chat-completions endpoint in `.env`:
+
+- `CIVICPULSE_LLM_PROVIDER=openai_compatible`
+- `CIVICPULSE_LLM_API_KEY=...`
+- `CIVICPULSE_LLM_MODEL=...`
+- `CIVICPULSE_LLM_BASE_URL=...` (optional for providers using the standard OpenAI URL)
+
+The advisor has only read-only policy tools. Its output is advisory and does not change the deterministic priority score, verify evidence, assign officers or create work orders. Use synthetic data until the team has approved provider privacy and data-handling settings.
 
 ## Agent safety boundary
 
@@ -40,5 +53,3 @@ The initial priority weights are product assumptions for a prototype, not a vali
 uv run ruff check .
 uv run pytest -q
 ```
-
-No model key is required to run the current deterministic workflow. A model-provider adapter and model-driven tool selection should be added behind explicit configuration in a later story.
