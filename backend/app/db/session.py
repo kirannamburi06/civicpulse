@@ -1,5 +1,5 @@
-from functools import lru_cache
 from collections.abc import AsyncIterator
+from functools import lru_cache
 
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
