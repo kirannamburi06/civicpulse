@@ -6,16 +6,12 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.civicpulse.app"
     },
     "android": {
-      "package": "com.civicpulse.app",
-      "adaptiveIcon": {
-        "backgroundColor": "#0F766E"
-      }
+      "package": "com.civicpulse.app"
     }
   }
 }
