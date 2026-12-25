@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "CivicPulse",
+    "slug": "civicpulse",
+    "scheme": "civicpulse",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.civicpulse.app"
+    },
+    "android": {
+      "package": "com.civicpulse.app"
+    }
+  }
+}
