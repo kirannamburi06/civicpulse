@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     llm_base_url: str | None = None
     llm_model: str | None = None
 
+    # JWT configuration
+    jwt_secret: str | None = None
+    jwt_expiry_minutes: int = 30
+
     @property
     def cors_origins(self) -> list[str]:
         return [
