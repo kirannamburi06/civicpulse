@@ -8,6 +8,25 @@ FastAPI modular monolith for authentication, complaints, evidence, geospatial se
 - uv 0.10+
 - PostgreSQL with PostGIS when database-backed features are introduced
 
+## Required JWT configuration
+
+Citizen registration, login and protected profile endpoints require a JWT signing secret.
+The `CIVICPULSE_JWT_SECRET=` entry in `.env.example` is intentionally blank; do not use a shared placeholder as a signing key.
+
+After copying `.env.example` to `backend/.env`, generate a unique secret for your local environment:
+
+```bash
+openssl rand -hex 32
+```
+
+If OpenSSL is unavailable, use Python instead:
+
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Set `CIVICPULSE_JWT_SECRET=<generated-secret>` in `backend/.env` before using authentication endpoints. The secret must contain at least 32 characters. Never commit `.env`, put real secrets in `.env.example`, or share generated secrets in logs or screenshots.
+
 ## Run locally
 
 ```bash

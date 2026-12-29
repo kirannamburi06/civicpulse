@@ -248,3 +248,60 @@ async def test_role_escalation_rejected(client):
 
     assert profile.status_code == 200
     assert profile.json()["role"] == "citizen"
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("name", [" ", " \t  "])
+async def test_registration_rejects_whitespace_only_name(client, name):
+    response = await register_user(client, name=name)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+@pytest.mark.asyncio
+async def test_registration_strips_name_whitespace(client):
+    response = await register_user(client, name="  Test Citizen  ")
+
+    assert response.status_code == 201
+    assert response.json()["user"]["name"] == "Test Citizen"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("name", [" ", " \t  "])
+async def test_profile_update_rejects_whitespace_only_name(client, name):
+    registered = await register_user(client)
+    assert registered.status_code == 201
+    headers = auth_headers(registered)
+
+    response = await client.patch(
+        "/api/v1/me",
+        headers=headers,
+        json={"name": name},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+    profile = await client.get("/api/v1/me", headers=headers)
+    assert profile.status_code == 200
+    assert profile.json()["name"] == "Test Citizen"
+
+
+@pytest.mark.asyncio
+async def test_profile_update_strips_name_whitespace(client):
+    registered = await register_user(client)
+    assert registered.status_code == 201
+    headers = auth_headers(registered)
+
+    response = await client.patch(
+        "/api/v1/me",
+        headers=headers,
+        json={"name": "  Updated Citizen  "},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "Updated Citizen"
+
+    profile = await client.get("/api/v1/me", headers=headers)
+    assert profile.status_code == 200
+    assert profile.json()["name"] == "Updated Citizen"
